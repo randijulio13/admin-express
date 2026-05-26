@@ -21,6 +21,7 @@ app.engine(
     partialsDir: path.join(__dirname, 'views/partials'),
     helpers: {
       eq: (a: any, b: any) => a === b,
+      gt: (a: any, b: any) => a > b,
       formatDate: (date: Date) => {
         if (!date) return '';
         return new Date(date).toLocaleDateString('en-US', {

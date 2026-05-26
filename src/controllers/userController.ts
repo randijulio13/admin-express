@@ -7,18 +7,80 @@ import { Department } from '../entities/Department';
 const userRepo = () => AppDataSource.getRepository(User);
 const departmentRepo = () => AppDataSource.getRepository(Department);
 
+const ITEMS_PER_PAGE = 10;
+
+function buildPagination(totalItems: number, currentPage: number, baseUrl: string, search: string) {
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+  const pages: number[] = [];
+  const maxVisible = 5;
+  let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+  let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+  
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+  
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+  
+  const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
+  
+  return {
+    currentPage,
+    totalPages,
+    totalItems,
+    itemsPerPage: ITEMS_PER_PAGE,
+    pages,
+    hasPrev: currentPage > 1,
+    hasNext: currentPage < totalPages,
+    prevPage: currentPage - 1,
+    nextPage: currentPage + 1,
+    prevUrl: `${baseUrl}?page=${currentPage - 1}${searchParam}`,
+    nextUrl: `${baseUrl}?page=${currentPage + 1}${searchParam}`,
+    pageUrl: (page: number) => `${baseUrl}?page=${page}${searchParam}`,
+    search,
+  };
+}
+
 export const userController = {
-  // List all users
+  // List all users with pagination and search
   async index(req: Request, res: Response) {
     try {
-      const users = await userRepo().find({
-        relations: ['department'],
-        order: { createdAt: 'DESC' },
-      });
+      const page = parseInt(req.query.page as string) || 1;
+      const search = (req.query.search as string) || '';
+      const skip = (page - 1) * ITEMS_PER_PAGE;
+      
+      const queryBuilder = userRepo().createQueryBuilder('user')
+        .leftJoinAndSelect('user.department', 'department')
+        .orderBy('user.createdAt', 'DESC')
+        .skip(skip)
+        .take(ITEMS_PER_PAGE);
+      
+      let countQuery = userRepo().createQueryBuilder('user');
+      
+      if (search.trim()) {
+        const searchTerm = `%${search.trim().toLowerCase()}%`;
+        queryBuilder.where(
+          'LOWER(user.fullName) LIKE :search OR LOWER(user.email) LIKE :search OR LOWER(user.role) LIKE :search',
+          { search: searchTerm }
+        );
+        countQuery = countQuery.where(
+          'LOWER(user.fullName) LIKE :search OR LOWER(user.email) LIKE :search OR LOWER(user.role) LIKE :search',
+          { search: searchTerm }
+        );
+      }
+      
+      const [users, totalItems] = await Promise.all([
+        queryBuilder.getMany(),
+        countQuery.getCount(),
+      ]);
+      
       res.render('users/index', {
         title: 'Users',
         users,
         activeMenu: 'users',
+        pagination: buildPagination(totalItems, page, '/users', search),
       });
     } catch (error: any) {
       console.error('Error fetching users:', error);
@@ -62,7 +124,7 @@ export const userController = {
       
       const hashedPassword = password 
         ? await bcrypt.hash(password, 10) 
-        : await bcrypt.hash('password123', 10); // Default password if not provided
+        : await bcrypt.hash('password123', 10);
       
       const user = userRepo().create({
         fullName: fullName.trim(),
@@ -147,7 +209,6 @@ export const userController = {
         departmentId: departmentId ? parseInt(departmentId) : null,
       };
 
-      // Only update password if provided
       if (password && password.trim() !== '') {
         updateData.password = await bcrypt.hash(password, 10);
       }
@@ -176,7 +237,6 @@ export const userController = {
         return res.redirect('/users?error=User not found');
       }
       
-      // Prevent deleting yourself
       if ((req as any).session.userId === id) {
         return res.redirect('/users?error=Cannot delete your own account');
       }

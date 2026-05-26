@@ -4,17 +4,79 @@ import { Department } from '../entities/Department';
 
 const departmentRepo = () => AppDataSource.getRepository(Department);
 
+const ITEMS_PER_PAGE = 10;
+
+function buildPagination(totalItems: number, currentPage: number, baseUrl: string, search: string) {
+  const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
+  const pages: number[] = [];
+  const maxVisible = 5;
+  let startPage = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+  let endPage = Math.min(totalPages, startPage + maxVisible - 1);
+  
+  if (endPage - startPage + 1 < maxVisible) {
+    startPage = Math.max(1, endPage - maxVisible + 1);
+  }
+  
+  for (let i = startPage; i <= endPage; i++) {
+    pages.push(i);
+  }
+  
+  const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
+  
+  return {
+    currentPage,
+    totalPages,
+    totalItems,
+    itemsPerPage: ITEMS_PER_PAGE,
+    pages,
+    hasPrev: currentPage > 1,
+    hasNext: currentPage < totalPages,
+    prevPage: currentPage - 1,
+    nextPage: currentPage + 1,
+    prevUrl: `${baseUrl}?page=${currentPage - 1}${searchParam}`,
+    nextUrl: `${baseUrl}?page=${currentPage + 1}${searchParam}`,
+    pageUrl: (page: number) => `${baseUrl}?page=${page}${searchParam}`,
+    search,
+  };
+}
+
 export const departmentController = {
-  // List all departments
+  // List all departments with pagination and search
   async index(req: Request, res: Response) {
     try {
-      const departments = await departmentRepo().find({
-        order: { createdAt: 'DESC' },
-      });
+      const page = parseInt(req.query.page as string) || 1;
+      const search = (req.query.search as string) || '';
+      const skip = (page - 1) * ITEMS_PER_PAGE;
+      
+      const queryBuilder = departmentRepo().createQueryBuilder('department')
+        .orderBy('department.createdAt', 'DESC')
+        .skip(skip)
+        .take(ITEMS_PER_PAGE);
+      
+      let countQuery = departmentRepo().createQueryBuilder('department');
+      
+      if (search.trim()) {
+        const searchTerm = `%${search.trim().toLowerCase()}%`;
+        queryBuilder.where(
+          'LOWER(department.name) LIKE :search OR LOWER(department.description) LIKE :search OR LOWER(department.location) LIKE :search',
+          { search: searchTerm }
+        );
+        countQuery = countQuery.where(
+          'LOWER(department.name) LIKE :search OR LOWER(department.description) LIKE :search OR LOWER(department.location) LIKE :search',
+          { search: searchTerm }
+        );
+      }
+      
+      const [departments, totalItems] = await Promise.all([
+        queryBuilder.getMany(),
+        countQuery.getCount(),
+      ]);
+      
       res.render('departments/index', {
         title: 'Departments',
         departments,
         activeMenu: 'departments',
+        pagination: buildPagination(totalItems, page, '/departments', search),
       });
     } catch (error: any) {
       console.error('Error fetching departments:', error);
