@@ -18,10 +18,29 @@
             } catch (e) {}
         })();
     </script>
+    <style>
+        html.no-sidebar-transition aside,
+        html.no-sidebar-transition aside * {
+            transition: none !important;
+        }
+    </style>
+    <script>
+        (function() {
+            document.documentElement.classList.add('no-sidebar-transition');
+            document.addEventListener('alpine:initialized', function() {
+                setTimeout(function() {
+                    document.documentElement.classList.remove('no-sidebar-transition');
+                }, 100);
+            });
+            setTimeout(function() {
+                document.documentElement.classList.remove('no-sidebar-transition');
+            }, 500);
+        })();
+    </script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <link rel="stylesheet" href="/css/style.css">
 </head>
-<body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300" x-data="{ sidebarOpen: false }">
+<body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-300" x-data="{ sidebarOpen: false, sidebarCollapsed: JSON.parse(localStorage.getItem('sidebarCollapsed') || 'false') }" x-effect="localStorage.setItem('sidebarCollapsed', JSON.stringify(sidebarCollapsed))">
     <div class="flex h-screen overflow-hidden">
         <!-- Sidebar -->
         {{> sidebar}}

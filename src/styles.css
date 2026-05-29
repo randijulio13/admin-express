@@ -87,4 +87,13 @@
   .dark .nav-link-inactive {
     @apply text-slate-400 hover:bg-slate-800 hover:text-slate-200;
   }
+
+  /* Sidebar collapsed state */
+  .sidebar-mini .nav-link {
+    @apply justify-center px-2;
+  }
+
+  .sidebar-mini .nav-link svg {
+    @apply mr-0;
+  }
 }

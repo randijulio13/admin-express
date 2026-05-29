@@ -11,64 +11,117 @@
 </div>
 
 <!-- Sidebar -->
-<aside class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto"
-       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'">
+<aside class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 transform transition-all duration-300 ease-in-out lg:translate-x-0 lg:static lg:inset-auto"
+       :class="{
+         'translate-x-0': sidebarOpen,
+         '-translate-x-full': !sidebarOpen,
+         'lg:w-18': sidebarCollapsed
+       }">
     <div class="flex flex-col h-full">
-        <!-- Logo & Mobile Toggle -->
-        <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 dark:border-slate-700">
-            <div class="flex items-center">
-                <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center mr-3">
+        <!-- Logo & Toggle -->
+        <div class="flex items-center justify-between px-4 py-4 border-b border-slate-100 dark:border-slate-700"
+             :class="sidebarCollapsed ? 'lg:justify-center' : ''">
+            <div class="flex items-center overflow-hidden">
+                <div class="w-9 h-9 bg-primary-600 rounded-xl flex items-center justify-center flex-shrink-0">
                     <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
                     </svg>
                 </div>
-                <span class="text-lg font-bold text-slate-900 dark:text-white">Admin Hub</span>
+                <span 
+                    class="text-lg font-bold text-slate-900 dark:text-white ml-3 whitespace-nowrap transition-opacity duration-300"
+                    :class="sidebarCollapsed ? 'lg:opacity-0 lg:w-0 lg:ml-0' : 'opacity-100'"
+                >Admin Hub</span>
             </div>
+            
+            <!-- Mobile Close -->
             <button @click="sidebarOpen = false" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
+            
+            <!-- Desktop Collapse Toggle -->
+            <button 
+                @click="sidebarCollapsed = !sidebarCollapsed"
+                class="hidden lg:flex p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                :class="sidebarCollapsed ? 'absolute -right-3 top-16 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm rounded-full w-6 h-6 items-center justify-center p-0' : ''"
+                :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+            >
+                <svg 
+                    class="w-4 h-4 transition-transform duration-300"
+                    :class="sidebarCollapsed ? 'rotate-180' : ''"
+                    fill="none" 
+                    stroke="currentColor" 
+                    viewBox="0 0 24 24"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path>
+                </svg>
+            </button>
         </div>
 
         <!-- Navigation -->
-        <nav class="flex-1 px-4 py-5 space-y-0.5 overflow-y-auto">
+        <nav class="flex-1 px-3 py-5 space-y-1 overflow-y-auto">
             <a href="/" 
-               class="nav-link {{#if (eq activeMenu 'dashboard')}}nav-link-active{{else}}nav-link-inactive{{/if}}">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="nav-link {{#if (eq activeMenu 'dashboard')}}nav-link-active{{else}}nav-link-inactive{{/if}}"
+               :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+               title="Dashboard">
+                <svg class="w-5 h-5 flex-shrink-0" :class="sidebarCollapsed ? 'lg:mr-0' : 'mr-3'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
                 </svg>
-                Dashboard
+                <span 
+                    class="whitespace-nowrap transition-all duration-300"
+                    :class="sidebarCollapsed ? 'lg:opacity-0 lg:w-0 lg:overflow-hidden' : 'opacity-100'"
+                >Dashboard</span>
             </a>
 
             <a href="/users" 
-               class="nav-link {{#if (eq activeMenu 'users')}}nav-link-active{{else}}nav-link-inactive{{/if}}">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="nav-link {{#if (eq activeMenu 'users')}}nav-link-active{{else}}nav-link-inactive{{/if}}"
+               :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+               title="Users">
+                <svg class="w-5 h-5 flex-shrink-0" :class="sidebarCollapsed ? 'lg:mr-0' : 'mr-3'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                 </svg>
-                Users
+                <span 
+                    class="whitespace-nowrap transition-all duration-300"
+                    :class="sidebarCollapsed ? 'lg:opacity-0 lg:w-0 lg:overflow-hidden' : 'opacity-100'"
+                >Users</span>
             </a>
 
             <a href="/departments" 
-               class="nav-link {{#if (eq activeMenu 'departments')}}nav-link-active{{else}}nav-link-inactive{{/if}}">
-                <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+               class="nav-link {{#if (eq activeMenu 'departments')}}nav-link-active{{else}}nav-link-inactive{{/if}}"
+               :class="sidebarCollapsed ? 'lg:justify-center lg:px-2' : ''"
+               title="Departments">
+                <svg class="w-5 h-5 flex-shrink-0" :class="sidebarCollapsed ? 'lg:mr-0' : 'mr-3'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                 </svg>
-                Departments
+                <span 
+                    class="whitespace-nowrap transition-all duration-300"
+                    :class="sidebarCollapsed ? 'lg:opacity-0 lg:w-0 lg:overflow-hidden' : 'opacity-100'"
+                >Departments</span>
             </a>
         </nav>
 
         <!-- User Profile Link -->
-        <div class="px-4 py-4 border-t border-slate-100 dark:border-slate-700">
-            <a href="/profile" class="flex items-center px-3 py-2.5 rounded-xl transition-colors {{#if (eq activeMenu 'profile')}}bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400{{else}}text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700{{/if}}">
+        <div class="px-3 py-4 border-t border-slate-100 dark:border-slate-700">
+            <a href="/profile" 
+               class="flex items-center rounded-xl transition-colors {{#if (eq activeMenu 'profile')}}bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-400{{else}}text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700{{/if}}"
+               :class="sidebarCollapsed ? 'lg:justify-center lg:px-2 py-2.5' : 'px-3 py-2.5'"
+               title="My Profile">
                 <div class="w-9 h-9 bg-primary-100 dark:bg-primary-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
                     <span class="text-sm font-bold text-primary-700 dark:text-primary-400">{{firstLetter user.name}}</span>
                 </div>
-                <div class="ml-3 flex-1 min-w-0">
+                <div 
+                    class="ml-3 flex-1 min-w-0 transition-all duration-300"
+                    :class="sidebarCollapsed ? 'lg:opacity-0 lg:w-0 lg:ml-0 lg:overflow-hidden' : 'opacity-100'"
+                >
                     <p class="text-sm font-medium truncate">{{#if user}}{{user.name}}{{else}}Administrator{{/if}}</p>
                     <p class="text-xs text-slate-500 dark:text-slate-400 truncate">{{#if user}}{{user.email}}{{else}}admin@example.com{{/if}}</p>
                 </div>
-                <svg class="w-4 h-4 text-slate-400 flex-shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg 
+                    class="w-4 h-4 text-slate-400 flex-shrink-0 ml-2 transition-all duration-300"
+                    :class="sidebarCollapsed ? 'lg:opacity-0 lg:w-0 lg:ml-0' : 'opacity-100'"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                >
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                 </svg>
             </a>
